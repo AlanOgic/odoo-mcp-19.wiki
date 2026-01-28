@@ -1,1 +1,76 @@
-Welcome to the odoo-mcp-19 wiki!
+# Odoo MCP Server for Odoo 19+
+
+Connect Claude and AI assistants to Odoo 19+ via the Model Context Protocol (MCP).
+
+## Quick navigation
+
+| Section | Description |
+|---------|-------------|
+| [Getting Started](Getting-Started) | Install and configure in 5 minutes |
+| [Tools](Tools) | The 3 available tools |
+| [Resources](Resources) | 17+ discovery resources |
+| [ORM Methods](ORM-Methods) | 30 documented methods |
+| [Module Knowledge](Module-Knowledge) | 13 modules with special methods |
+| [AI Module](AI-Module) | Odoo 19 Enterprise AI integration |
+| [Domain Syntax](Domain-Syntax) | Search filter reference |
+| [Prompts](Prompts) | 14 guided workflow prompts |
+
+---
+
+## What this server does
+
+The Odoo MCP Server provides:
+
+- **3 tools** for executing Odoo operations
+- **17+ resources** for dynamic model discovery
+- **30 ORM methods** fully documented
+- **13 modules** with special method knowledge
+- **14 prompts** for guided workflows
+
+## Architecture
+
+```
+Claude Desktop / AI Assistant
+        │
+        ▼
+   MCP Protocol (STDIO)
+        │
+        ▼
+   Odoo MCP Server
+        │
+        ▼
+   Odoo v2 JSON-2 API
+        │
+        ▼
+   Odoo 19+ Instance
+```
+
+## Key features
+
+### Dynamic discovery
+
+Query any Odoo model dynamically. The 13 documented modules provide special method knowledge, but **all models** are accessible via introspection.
+
+### Schema-first workflow
+
+Always introspect before querying:
+
+1. Read `odoo://model/{model}/schema` for field names
+2. Read `odoo://methods/{model}` for available methods
+3. Execute with correct parameters
+
+### Smart error handling
+
+The server provides contextual suggestions when errors occur, based on known patterns and module knowledge.
+
+---
+
+## Requirements
+
+- Python 3.10+
+- Odoo 19+
+- FastMCP 3.0.0+
+
+## License
+
+MIT
