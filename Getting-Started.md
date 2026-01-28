@@ -19,7 +19,7 @@ Choose one installation method:
 No dependencies required - just pull the image:
 
 ```bash
-docker pull ghcr.io/alanogic/odoo-mcp-19:latest
+docker pull alanogik/odoo-mcp-19:latest
 ```
 
 ### Option B: pip
@@ -84,7 +84,7 @@ Edit your Claude Desktop configuration:
         "-e", "ODOO_DB=your-database",
         "-e", "ODOO_USERNAME=your-username",
         "-e", "ODOO_API_KEY=your-api-key",
-        "ghcr.io/alanogic/odoo-mcp-19:latest"
+        "alanogik/odoo-mcp-19:latest"
       ]
     }
   }
