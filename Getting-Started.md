@@ -6,29 +6,34 @@ Set up the Odoo MCP Server in under 5 minutes.
 
 Before you begin, ensure you have:
 
-- [ ] Python 3.10 or higher
 - [ ] An Odoo 19+ instance with API access
 - [ ] An API key from your Odoo user preferences
+- [ ] Docker **or** Python 3.10+
 
-## Step 1: Install the package
+## Step 1: Install
 
 Choose one installation method:
 
-**From PyPI (recommended)**
+### Option A: Docker (recommended)
+
+No dependencies required - just pull the image:
+
+```bash
+docker pull ghcr.io/alanogic/odoo-mcp-19:latest
+```
+
+### Option B: pip
+
 ```bash
 pip install odoo-mcp-19
 ```
 
-**From source**
+### Option C: From source
+
 ```bash
 git clone https://github.com/AlanOgic/odoo-mcp-19.git
 cd odoo-mcp-19
 pip install -e .
-```
-
-**Verify installation**
-```bash
-odoo-mcp-19 --help
 ```
 
 ## Step 2: Get your Odoo API key
@@ -67,6 +72,27 @@ Edit your Claude Desktop configuration:
 **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
 **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
 
+### Docker configuration
+
+```json
+{
+  "mcpServers": {
+    "odoo": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i",
+        "-e", "ODOO_URL=https://your-instance.odoo.com",
+        "-e", "ODOO_DB=your-database",
+        "-e", "ODOO_USERNAME=your-username",
+        "-e", "ODOO_API_KEY=your-api-key",
+        "ghcr.io/alanogic/odoo-mcp-19:latest"
+      ]
+    }
+  }
+}
+```
+
+### pip configuration
+
 ```json
 {
   "mcpServers": {
@@ -92,32 +118,6 @@ Ask Claude:
 > "List the first 5 partners in Odoo"
 
 Claude should use `execute_method` to query `res.partner` and return results.
-
-## Docker setup
-
-If you prefer Docker:
-
-**Build the image**
-```bash
-docker build -t odoo-mcp-19 .
-```
-
-**Configure Claude Desktop**
-```json
-{
-  "mcpServers": {
-    "odoo": {
-      "command": "/path/to/odoo-mcp-19/run-docker.sh",
-      "env": {
-        "ODOO_URL": "https://your-instance.odoo.com",
-        "ODOO_DB": "your-database",
-        "ODOO_USERNAME": "your-username",
-        "ODOO_API_KEY": "your-api-key"
-      }
-    }
-  }
-}
-```
 
 ## Troubleshooting
 
