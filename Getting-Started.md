@@ -138,8 +138,29 @@ Claude should use `execute_method` to query `res.partner` and return results.
 - Verify `ODOO_DB` matches exactly (case-sensitive)
 - If using Odoo.com, the database name is usually your subdomain
 
+## Option D: Connect to a remote server
+
+If someone has already deployed the MCP server for you (see [[Deployment]]), configure Claude Desktop to connect via URL:
+
+```json
+{
+  "mcpServers": {
+    "odoo": {
+      "type": "url",
+      "url": "https://your-domain.com/mcp",
+      "headers": {
+        "Authorization": "Bearer your-mcp-api-key"
+      }
+    }
+  }
+}
+```
+
+No local installation required. The Bearer token is provided by your server administrator.
+
 ## Next steps
 
 - [[Tools]] - Learn the 3 available tools
 - [[Resources]] - Discover models and schemas
 - [[ORM Methods]] - Master the query methods
+- [[Deployment]] - Deploy as a production HTTP service

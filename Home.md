@@ -14,6 +14,7 @@ Connect Claude and AI assistants to Odoo 19+ via the Model Context Protocol (MCP
 | [AI Module](AI-Module) | Odoo 19 Enterprise AI integration |
 | [Domain Syntax](Domain-Syntax) | Search filter reference |
 | [Prompts](Prompts) | 14 guided workflow prompts |
+| [Deployment](Deployment) | Production deployment with Nginx |
 
 ---
 
@@ -29,6 +30,7 @@ The Odoo MCP Server provides:
 
 ## Architecture
 
+**Local (STDIO)**:
 ```
 Claude Desktop / AI Assistant
         │
@@ -43,6 +45,23 @@ Claude Desktop / AI Assistant
         │
         ▼
    Odoo 19+ Instance
+```
+
+**Remote (HTTP)** — see [[Deployment]]:
+```
+Any MCP Client
+        │
+        ▼
+   HTTPS + Bearer token
+        │
+        ▼
+   Nginx → Docker container
+        │
+        ▼
+   Odoo MCP Server (streamable-http)
+        │
+        ▼
+   Odoo v2 JSON-2 API
 ```
 
 ## Key features
