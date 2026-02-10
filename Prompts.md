@@ -14,6 +14,16 @@ Use prompt: odoo-exploration
 
 Returns overview of installed modules, available models, and key features.
 
+### search-records
+
+Search for records in a model.
+
+```
+Use prompt: search-records
+```
+
+Takes a `model` parameter (default: `res.partner`). Guides you through schema introspection and then executing a search_read query.
+
 ### odoo-api-reference
 
 Quick API reference card.

@@ -1,6 +1,6 @@
 # Tools
 
-The MCP server exposes only 3 tools. All discovery happens through [[Resources]].
+The MCP server exposes 4 tools. All discovery happens through [[Resources]].
 
 ## execute_method
 
@@ -147,6 +147,26 @@ execute_workflow(
 
 ---
 
+## configure_odoo
+
+Interactive Odoo connection configuration using MCP user elicitation.
+
+Walks through collecting:
+1. Odoo server URL
+2. Database name
+3. Authentication method (API key or password)
+4. Username
+
+Returns environment variable instructions for configuring the server. Falls back gracefully when the MCP client does not support elicitation.
+
+```
+Use tool: configure_odoo
+```
+
+No parameters required.
+
+---
+
 ## Choosing the right tool
 
 | Use case | Tool |
@@ -154,4 +174,5 @@ execute_workflow(
 | Single query or operation | `execute_method` |
 | Multiple related operations | `batch_execute` |
 | Complete business process | `execute_workflow` |
+| Interactive connection setup | `configure_odoo` |
 | Discovery and introspection | [[Resources]] (not a tool) |

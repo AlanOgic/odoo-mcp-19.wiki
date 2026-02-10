@@ -28,24 +28,20 @@ One container per client. Each container gets its own Odoo credentials and MCP A
 ## Quick start
 
 ```bash
-# 1. Clone the repo
-git clone https://github.com/AlanOgic/odoo-mcp-19.git
-cd odoo-mcp-19
+# 1. Run the server with HTTP transport
+docker run -d -p 127.0.0.1:8080:8080 \
+  -e ODOO_URL=https://your-instance.odoo.com \
+  -e ODOO_DB=your-database \
+  -e ODOO_USERNAME=your-username \
+  -e ODOO_API_KEY=your-odoo-api-key \
+  -e MCP_TRANSPORT=streamable-http \
+  -e MCP_API_KEY=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))") \
+  --name odoo-mcp \
+  --restart unless-stopped \
+  alanogik/odoo-mcp-19:latest
 
-# 2. Create secrets file
-cp .env.prod.example .env.prod
-
-# 3. Generate an MCP API key
-python3 -c "import secrets; print(secrets.token_urlsafe(32))"
-
-# 4. Edit .env.prod with your Odoo credentials and the generated key
-
-# 5. Build and start
-docker compose -f docker-compose.prod.yml up -d --build
-
-# 6. Verify
-curl http://localhost:8080/health
-# {"status":"ok","version":"1.9.0"}
+# 2. Verify it's running
+docker ps
 ```
 
 ## Environment variables
@@ -56,26 +52,12 @@ curl http://localhost:8080/health
 | `ODOO_DB` | Yes | Database name |
 | `ODOO_USERNAME` | Yes | Username |
 | `ODOO_API_KEY` | Yes | Odoo API key |
+| `MCP_TRANSPORT` | Yes | Set to `streamable-http` for remote access |
 | `MCP_API_KEY` | Yes | Bearer token for MCP authentication |
+| `MCP_HOST` | No | Bind address (default: 0.0.0.0) |
+| `MCP_PORT` | No | HTTP port (default: 8080) |
 | `ODOO_TIMEOUT` | No | Request timeout (default: 30) |
 | `ODOO_VERIFY_SSL` | No | SSL verification (default: true) |
-
-The production compose file sets `MCP_TRANSPORT=streamable-http`, `MCP_HOST=0.0.0.0`, and `MCP_PORT=8080` automatically.
-
-## Health check
-
-The `/health` endpoint bypasses MCP authentication and returns:
-
-```json
-{"status": "ok", "version": "1.9.0"}
-```
-
-Used by:
-- **Docker HEALTHCHECK** - Automatic container health monitoring (30s interval)
-- **Nginx** - Upstream health probes
-- **Load balancers** - External health monitoring
-
-Check container health with `docker ps` (shows `(healthy)` status).
 
 ## Nginx configuration
 
@@ -97,13 +79,6 @@ location /mcp {
     proxy_read_timeout 3600s;
     proxy_send_timeout 3600s;
     client_max_body_size 10m;
-}
-
-# Health check endpoint (no auth)
-location /health {
-    proxy_pass http://127.0.0.1:8080/health;
-    proxy_set_header Host $host;
-    access_log off;
 }
 ```
 
@@ -156,56 +131,35 @@ In `.claude/settings.json` or project settings:
 
 Each client gets its own container with isolated Odoo credentials.
 
-### 1. Create env files per client
+### 1. Run multiple containers on different ports
 
 ```bash
-cp .env.prod.example .env.client-alpha
-cp .env.prod.example .env.client-beta
-# Edit each with client-specific Odoo credentials and MCP API keys
+# Client Alpha
+docker run -d -p 127.0.0.1:8081:8080 \
+  -e ODOO_URL=https://alpha.odoo.com \
+  -e ODOO_DB=alpha-db \
+  -e ODOO_USERNAME=alpha-user \
+  -e ODOO_API_KEY=alpha-odoo-key \
+  -e MCP_TRANSPORT=streamable-http \
+  -e MCP_API_KEY=alpha-mcp-key \
+  --name odoo-mcp-alpha \
+  --restart unless-stopped \
+  alanogik/odoo-mcp-19:latest
+
+# Client Beta
+docker run -d -p 127.0.0.1:8082:8080 \
+  -e ODOO_URL=https://beta.odoo.com \
+  -e ODOO_DB=beta-db \
+  -e ODOO_USERNAME=beta-user \
+  -e ODOO_API_KEY=beta-odoo-key \
+  -e MCP_TRANSPORT=streamable-http \
+  -e MCP_API_KEY=beta-mcp-key \
+  --name odoo-mcp-beta \
+  --restart unless-stopped \
+  alanogik/odoo-mcp-19:latest
 ```
 
-### 2. Add services to docker-compose.prod.yml
-
-```yaml
-services:
-  client-alpha:
-    build: .
-    container_name: odoo-mcp-alpha
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8081:8080"
-    environment:
-      - MCP_TRANSPORT=streamable-http
-      - MCP_HOST=0.0.0.0
-      - MCP_PORT=8080
-    env_file:
-      - .env.client-alpha
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  client-beta:
-    build: .
-    container_name: odoo-mcp-beta
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8082:8080"
-    environment:
-      - MCP_TRANSPORT=streamable-http
-      - MCP_HOST=0.0.0.0
-      - MCP_PORT=8080
-    env_file:
-      - .env.client-beta
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-```
-
-### 3. Route per-client in Nginx
+### 2. Route per-client in Nginx
 
 ```nginx
 location /mcp/alpha {
@@ -234,11 +188,8 @@ Clients connect with `https://your-domain.com/mcp/alpha` or `https://your-domain
 ## Verification checklist
 
 ```bash
-# Container running and healthy
-docker ps  # should show (healthy)
-
-# Health endpoint responds
-curl http://localhost:8080/health
+# Container running
+docker ps
 
 # Auth gate works (should return 401)
 curl -X POST https://your-domain.com/mcp
@@ -250,25 +201,15 @@ curl -X POST https://your-domain.com/mcp \
   -d '{"jsonrpc":"2.0","method":"initialize","id":1}'
 
 # Logs look clean
-docker compose -f docker-compose.prod.yml logs -f
+docker logs -f odoo-mcp
 ```
 
 ## Troubleshooting
 
-### Container not healthy
-
-```bash
-# Check container logs
-docker compose -f docker-compose.prod.yml logs odoo-mcp
-
-# Test health from inside container
-docker exec odoo-mcp-19 python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8080/health').read())"
-```
-
 ### 502 Bad Gateway from Nginx
 
 - Verify the container is running: `docker ps`
-- Check port binding: `curl http://localhost:8080/health`
+- Check the container is listening: `curl http://localhost:8080/mcp` (should return auth error, not connection refused)
 - Ensure Nginx `proxy_pass` port matches the container port
 
 ### SSE/streaming not working
@@ -280,7 +221,6 @@ docker exec odoo-mcp-19 python -c "import urllib.request; print(urllib.request.u
 ### Authentication errors
 
 - Verify `MCP_API_KEY` matches the Bearer token sent by the client
-- The `/health` endpoint does NOT require auth - use it to test connectivity
 - MCP endpoints require `Authorization: Bearer <key>` header
 
 ---

@@ -12,6 +12,16 @@ List all models in your Odoo instance.
 → Returns: List of model names with descriptions
 ```
 
+### odoo://model/{name}
+
+Get information about a specific model including its fields.
+
+```
+odoo://model/sale.order
+
+→ Returns: Model description and field list
+```
+
 ### odoo://find-model/{concept}
 
 Translate business terms to technical model names.
@@ -26,6 +36,16 @@ odoo://find-model/timesheet   → account.analytic.line
 ### odoo://concepts
 
 View all business term → model mappings.
+
+### odoo://record/{model}/{id}
+
+Get a specific record by its ID.
+
+```
+odoo://record/res.partner/1
+
+→ Returns: All fields for the specified record
+```
 
 ---
 
@@ -85,6 +105,17 @@ Find all server actions for a model.
 odoo://actions/account.move
 
 → Returns: Available action_* and button_* methods
+```
+
+### odoo://tools/{query}
+
+Search available operations by keyword.
+
+```
+odoo://tools/invoice
+odoo://tools/sales
+
+→ Returns: Matching operations from the tool registry
 ```
 
 ---
@@ -173,6 +204,34 @@ View available business workflows for `execute_workflow`.
 ### odoo://tool-registry
 
 View all pre-built operations by category.
+
+### odoo://docs/{target}
+
+Documentation URLs and GitHub links for any Odoo model or module.
+
+```
+odoo://docs/sale.order
+
+→ Returns: Links to Odoo documentation and source code
+```
+
+### odoo://templates
+
+List all available resource templates with their URI patterns. Useful for MCP clients that don't support `resources/templates/list`.
+
+### odoo://server/info
+
+Get Odoo server information (version, modules, etc.).
+
+### odoo://model-limitations
+
+Known model limitations and workarounds (static + runtime-detected).
+
+Includes:
+- Static limitations verified from source code analysis (e.g., `stock.move.line`)
+- Runtime-detected issues discovered during operation
+- Pattern summary across all models
+- Global recommendations
 
 ---
 
