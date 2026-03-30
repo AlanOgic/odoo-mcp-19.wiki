@@ -118,17 +118,11 @@ Execute pre-built multi-step workflows in a single call.
 
 | Workflow | Description | Parameters |
 |----------|-------------|------------|
-| `quote_to_cash` | Confirm order → Create invoice → Post invoice | `order_id` |
 | `lead_to_won` | Create lead → Convert → Mark won | `lead_id` |
 | `create_and_post_invoice` | Create invoice → Post it | `partner_id`, `lines` |
 | `stock_transfer` | Create transfer → Confirm → Validate | `picking_type_id`, `moves` |
 
 ### Examples
-
-**Complete a sale**
-```python
-execute_workflow("quote_to_cash", '{"order_id": 123}')
-```
 
 **Convert and win a lead**
 ```python

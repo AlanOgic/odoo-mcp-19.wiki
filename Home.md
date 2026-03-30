@@ -32,7 +32,7 @@ The Odoo MCP Server provides:
 - **22 resources** for dynamic model discovery
 - **30 ORM methods** fully documented
 - **13 modules** with special method knowledge
-- **13 prompts** for guided workflows
+- **12 prompts** for guided workflows
 
 ## Architecture
 

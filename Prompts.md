@@ -38,21 +38,6 @@ Returns summary of tools, resources, and common patterns.
 
 ## Business workflow prompts
 
-### quote-to-cash
-
-Complete sales workflow from quotation to payment.
-
-```
-Use prompt: quote-to-cash
-```
-
-Guides you through:
-1. Create quotation
-2. Add order lines
-3. Confirm order
-4. Create invoice
-5. Register payment
-
 ### ar-aging-report
 
 Accounts receivable aging analysis.
@@ -177,8 +162,8 @@ Guides you through:
 
 In Claude Desktop, reference the prompt name:
 
-> "Use the quote-to-cash prompt to process order 123"
-
 > "Run ar-aging-report for all customers"
+
+> "Use the inventory-check prompt for product 42"
 
 The MCP server returns the prompt content, and Claude follows the guided workflow.
