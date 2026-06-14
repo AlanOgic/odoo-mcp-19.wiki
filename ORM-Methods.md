@@ -62,14 +62,15 @@ execute_method("res.partner", "read",
     kwargs_json='{"fields": ["name", "email"]}')
 ```
 
-### read_group
+### formatted_read_group
 
-Aggregate data with grouping.
+Aggregate data with grouping. **`read_group` is deprecated in v19** — use
+`formatted_read_group`, where the param is `aggregates` (not `fields`) and `domain` /
+`groupby` / `aggregates` all go in `kwargs_json`.
 
 ```python
-execute_method("sale.order", "read_group",
-    args_json='[[["state", "=", "sale"]]]',
-    kwargs_json='{"fields": ["amount_total:sum"], "groupby": ["partner_id"]}')
+execute_method("sale.order", "formatted_read_group",
+    kwargs_json='{"domain": [["state", "=", "sale"]], "groupby": ["partner_id"], "aggregates": ["amount_total:sum"]}')
 ```
 
 **Aggregators**: `sum`, `avg`, `min`, `max`, `count_distinct`, `__count`

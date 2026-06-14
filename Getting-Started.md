@@ -64,6 +64,17 @@ ODOO_API_KEY=your-api-key
 | `ODOO_API_KEY` | Yes | API key from step 2 |
 | `ODOO_TIMEOUT` | No | Request timeout in seconds (default: 30) |
 | `ODOO_VERIFY_SSL` | No | SSL verification (default: true) |
+| `MCP_TRANSPORT` | No | `stdio` (default) or `streamable-http` |
+| `MCP_API_KEY` | HTTP only | Static Bearer token (required for HTTP unless `USERS_DB_PATH` is set) |
+| `MCP_HOST` | No | HTTP bind address (default: `0.0.0.0`) |
+| `MCP_PORT` | No | HTTP port (default: `8080`) |
+| `MCP_SAFETY_MODE` | No | `strict` (default) or `permissive` |
+| `MCP_VERBOSE` | No | Startup banner to stderr (default: `true`) |
+| `USERS_DB_PATH` | No | Path to the CLORAG registry → enables multi-user mode |
+
+> **Tip:** the interactive setup wizard generates `.env`, Docker commands, and a Claude
+> Desktop config for you. Run `python -m odoo_mcp --setup` (from source) or
+> `odoo-mcp-19 --setup` (from pip).
 
 ## Step 4: Add to Claude Desktop
 
@@ -72,12 +83,16 @@ Edit your Claude Desktop configuration:
 **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
 **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
 
+> **Server name:** register this server as `odoo19-mcp` (the name the `--setup` wizard
+> generates and the one the companion Cyanview skills expect in their `allowed-tools`).
+> A different name means those skills can't call the server's tools.
+
 ### Docker configuration
 
 ```json
 {
   "mcpServers": {
-    "odoo": {
+    "odoo19-mcp": {
       "command": "docker",
       "args": ["run", "--rm", "-i",
         "-e", "ODOO_URL=https://your-instance.odoo.com",
@@ -96,7 +111,7 @@ Edit your Claude Desktop configuration:
 ```json
 {
   "mcpServers": {
-    "odoo": {
+    "odoo19-mcp": {
       "command": "odoo-mcp-19",
       "env": {
         "ODOO_URL": "https://your-instance.odoo.com",
@@ -110,6 +125,48 @@ Edit your Claude Desktop configuration:
 ```
 
 Restart Claude Desktop after saving.
+
+The server can be launched directly as `python -m odoo_mcp` (from source) or via the
+`odoo-mcp-19` console entry point (from pip).
+
+## HTTP transport
+
+To run as a remote/multi-client HTTP server, set `MCP_TRANSPORT=streamable-http` and a
+static Bearer token in `MCP_API_KEY`:
+
+```bash
+docker run -d -p 8080:8080 \
+  -e ODOO_URL=https://your.odoo.com \
+  -e ODOO_DB=mydb \
+  -e ODOO_USERNAME=admin \
+  -e ODOO_API_KEY=xxx \
+  -e MCP_TRANSPORT=streamable-http \
+  -e MCP_API_KEY=your-secret-token \
+  alanogik/odoo-mcp-19:latest
+```
+
+The MCP endpoint is at `http://localhost:8080/mcp`. The HTTP server **refuses to start**
+unless `MCP_API_KEY` (or `USERS_DB_PATH`) is set. Claude Desktop config for HTTP:
+
+```json
+{
+  "mcpServers": {
+    "odoo19-mcp": {
+      "type": "streamable-http",
+      "url": "http://localhost:8080/mcp",
+      "headers": { "Authorization": "Bearer your-secret-token" }
+    }
+  }
+}
+```
+
+## Multi-user mode
+
+For teams, set `USERS_DB_PATH` to the CLORAG registry (`users.db`) to serve many users from
+one HTTP process. Each user authenticates with their own bearer key and acts as their **own**
+Odoo account, with role-based safety and per-user skill prompts. See the
+[README's Multi-user section](https://github.com/AlanOgic/odoo-mcp-19#multi-user-mode) for
+the full setup, crypto contract, and deployment overlay.
 
 ## Step 5: Verify connection
 
@@ -160,7 +217,7 @@ No local installation required. The Bearer token is provided by your server admi
 
 ## Next steps
 
-- [[Tools]] - Learn the 3 available tools
+- [[Tools]] - Learn the 5 available tools
 - [[Resources]] - Discover models and schemas
 - [[ORM Methods]] - Master the query methods
 - [[Deployment]] - Deploy as a production HTTP service

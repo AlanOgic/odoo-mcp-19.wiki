@@ -1,6 +1,6 @@
 # Prompts
 
-Guided workflow prompts help you accomplish common tasks.
+Guided workflow prompts help you accomplish common tasks. There are **20** prompts: 13 generic guided workflows plus 7 `cyanview-*` workflow skill prompts.
 
 ## Discovery prompts
 
@@ -145,7 +145,7 @@ Shows how to:
 
 ### aggregation-report
 
-Create read_group reports.
+Create `formatted_read_group` reports (`read_group` is deprecated in v19).
 
 ```
 Use prompt: aggregation-report
@@ -155,6 +155,22 @@ Guides you through:
 - Choosing aggregators
 - Setting up groupby
 - Date period grouping
+
+---
+
+## Cyanview workflow skill prompts (7)
+
+These prompts serve curated Cyanview workflow skills (bodies loaded from packaged `skills/*.md`). In **multi-user mode** each one is gated per user against the `user_skills` allowlist — `list_prompts` is filtered and `get_prompt` is re-enforced, failing closed without an access token. Generic prompts stay visible to everyone.
+
+| Prompt | Purpose |
+|--------|---------|
+| `cyanview-quote` | Build a Cyanview sales quotation |
+| `cyanview-rma` | Manage an RMA / repair order |
+| `cyanview-customer-360` | Full 360° customer briefing |
+| `cyanview-serial-tracker` | Trace a device by serial number |
+| `cyanview-project-designer` | Design a camera-control system |
+| `cyanview-shipping-watchdog` | Audit unshipped / overdue orders |
+| `cyanview-inventory-watchdog` | Monitor stock levels and reorders |
 
 ---
 

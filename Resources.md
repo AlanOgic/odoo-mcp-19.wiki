@@ -1,6 +1,9 @@
 # Resources
 
-Resources provide read-only discovery and documentation. Use them to explore your Odoo instance before executing queries.
+Resources provide read-only discovery and documentation. Use them to explore your Odoo instance before executing queries. The server exposes **27** `odoo://` resources — see `odoo://templates` for the full live list.
+
+> Clients without resource-template support (e.g. Claude Desktop) can read any of these
+> URIs through the `read_resource` tool — see [[Tools]].
 
 ## Model discovery
 
@@ -24,13 +27,16 @@ odoo://model/sale.order
 
 ### odoo://find-model/{concept}
 
-Translate business terms to technical model names.
+Translate business terms to technical model names. Resolves both single words and
+**multi-word concepts** — the resolver tokenizes the phrase and matches each word
+against the alias table, returning the union of known models.
 
 ```
-odoo://find-model/invoice     → account.move
-odoo://find-model/customer    → res.partner
-odoo://find-model/quotation   → sale.order
-odoo://find-model/timesheet   → account.analytic.line
+odoo://find-model/invoice           → account.move
+odoo://find-model/customer          → res.partner
+odoo://find-model/quotation         → sale.order
+odoo://find-model/timesheet         → account.analytic.line
+odoo://find-model/customer invoice  → res.partner + account.move
 ```
 
 ### odoo://concepts
@@ -51,9 +57,24 @@ odoo://record/res.partner/1
 
 ## Schema introspection
 
+### odoo://model/{name}/quick-schema
+
+**Default for schema introspection.** Ultra-compact schema with short keys — `t` (type),
+`req` (required), `ro` (readonly), `rel` (relation). Roughly **60–80% smaller than `/fields`**,
+so it's the most token-efficient way to learn a model's structure.
+
+```
+odoo://model/res.partner/quick-schema
+```
+
+### odoo://model/{name}/fields
+
+Lightweight field list **with labels** — heavier than quick-schema but includes the
+user-visible field names.
+
 ### odoo://model/{name}/schema
 
-Get complete field definitions for a model.
+Get complete field definitions for a model (largest payload).
 
 ```
 odoo://model/sale.order/schema
@@ -64,6 +85,15 @@ odoo://model/sale.order/schema
   - Relational field targets
   - Selection options
   - Default values
+```
+
+### odoo://model/{name}/workflow
+
+State-machine view of a model: transitions, the methods that drive them, side effects, and
+irreversibility flags. Six main models are hardcoded; other models get a dynamic fallback.
+
+```
+odoo://model/sale.order/workflow
 ```
 
 ### odoo://model/{name}/docs
@@ -79,6 +109,19 @@ odoo://model/sale.order/docs
   - Selection option labels
 ```
 
+### odoo://bundle/{m1,m2,...}
+
+Batch quick-schema for up to **10** models in one call.
+
+```
+odoo://bundle/res.partner,sale.order,stock.picking
+```
+
+### odoo://session-bootstrap
+
+One-call kickoff: schemas + workflows for the common models listed in `MCP_BOOTSTRAP_MODELS`
+(max 20). Useful to prime a conversation with everything it needs up front.
+
 ---
 
 ## Method discovery
@@ -91,7 +134,7 @@ Discover available methods on a model.
 odoo://methods/sale.order
 
 → Returns 4 categories:
-  - read_methods: search, search_read, read, read_group
+  - read_methods: search, search_read, read, formatted_read_group (read_group is deprecated in v19)
   - write_methods: create, write, unlink, copy
   - introspection_methods: fields_get, default_get
   - special_methods: action_confirm, _create_invoices, etc.
@@ -151,16 +194,17 @@ execute_method("res.partner", "search_read",
 
 ### odoo://aggregation
 
-Guide for `read_group` aggregation.
+Guide for `formatted_read_group` aggregation. **`read_group` is deprecated in v19** — use
+`formatted_read_group`, where the param is `aggregates` (not `fields`) and `domain` /
+`groupby` / `aggregates` all go in `kwargs_json`.
 
 **Aggregators**: `sum`, `avg`, `min`, `max`, `count_distinct`, `array_agg`, `__count`
 
 **Date grouping**: `:day`, `:week`, `:month`, `:quarter`, `:year`
 
 ```python
-execute_method("sale.order", "read_group",
-    args_json='[[]]',
-    kwargs_json='{"fields": ["amount_total:sum"], "groupby": ["partner_id"]}'
+execute_method("sale.order", "formatted_read_group",
+    kwargs_json='{"domain": [], "groupby": ["partner_id"], "aggregates": ["amount_total:sum"]}'
 )
 ```
 
@@ -217,7 +261,8 @@ odoo://docs/sale.order
 
 ### odoo://templates
 
-List all available resource templates with their URI patterns. Useful for MCP clients that don't support `resources/templates/list`.
+List every available resource template with its URI pattern — the authoritative full
+list of the 27 resources. Useful for MCP clients that don't support `resources/templates/list`.
 
 ### odoo://server/info
 
@@ -240,8 +285,8 @@ Includes:
 Always follow this discovery flow:
 
 ```
-1. odoo://find-model/{concept}     # Find the model
-2. odoo://model/{name}/schema      # Get field names
-3. odoo://methods/{model}          # Check available methods
-4. execute_method(...)             # Execute with correct params
+1. odoo://find-model/{concept}        # Find the model
+2. odoo://model/{name}/quick-schema   # Get field names (token-efficient)
+3. odoo://methods/{model}             # Check available methods
+4. execute_method(...)                # Execute with correct params
 ```

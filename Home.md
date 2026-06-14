@@ -13,13 +13,13 @@ Connect Claude and AI assistants to Odoo 19+ via the Model Context Protocol (MCP
 | Section | Description |
 |---------|-------------|
 | [Getting Started](Getting-Started) | Install and configure in 5 minutes |
-| [Tools](Tools) | The 4 available tools |
-| [Resources](Resources) | 22 discovery resources |
+| [Tools](Tools) | The 5 available tools |
+| [Resources](Resources) | 27 discovery resources |
 | [ORM Methods](ORM-Methods) | 30 documented methods |
 | [Module Knowledge](Module-Knowledge) | 13 modules with special methods |
 | [AI Module](AI-Module) | Odoo 19 Enterprise AI integration |
 | [Domain Syntax](Domain-Syntax) | Search filter reference |
-| [Prompts](Prompts) | 13 guided workflow prompts |
+| [Prompts](Prompts) | 20 guided workflow prompts |
 | [Deployment](Deployment) | Production deployment with Nginx |
 
 ---
@@ -28,11 +28,14 @@ Connect Claude and AI assistants to Odoo 19+ via the Model Context Protocol (MCP
 
 The Odoo MCP Server provides:
 
-- **4 tools** for executing Odoo operations
-- **22 resources** for dynamic model discovery
+- **5 tools** for executing Odoo operations
+- **27 resources** for dynamic model discovery
 - **30 ORM methods** fully documented
 - **13 modules** with special method knowledge
-- **12 prompts** for guided workflows
+- **20 prompts** for guided workflows (13 generic + 7 `cyanview-*` workflow skill prompts)
+- **Safety layer** — pre-execution risk classification with token-gated confirmation
+- **HTTP transport** — streamable-HTTP with Bearer-token authentication
+- **Multi-user mode** — per-user API keys, personal Odoo clients, role-based safety, per-user skill prompts
 
 ## Architecture
 
@@ -41,7 +44,7 @@ The Odoo MCP Server provides:
 Claude Desktop / AI Assistant
         │
         ▼
-   MCP Protocol (STDIO)
+   MCP Protocol (STDIO or streamable-HTTP)
         │
         ▼
    Odoo MCP Server
@@ -88,13 +91,23 @@ Always introspect before querying:
 
 The server provides contextual suggestions when errors occur, based on known patterns and module knowledge.
 
+### Safety layer
+
+Every operation is classified before execution as `SAFE`, `MEDIUM`, `HIGH`, or `BLOCKED`. Dangerous writes (sensitive models, irreversible actions) return `pending_confirmation=true` with a single-use `confirmation_token`; the caller must re-call with `confirmed=true` **and** that token. See [[Tools]] for the confirmation flow.
+
+### Deployment shapes
+
+- **Single-user STDIO** — default; one Odoo account via `.env`
+- **Single-user HTTP** — `streamable-http` transport behind one static `MCP_API_KEY` Bearer token
+- **Multi-user HTTP** — set `USERS_DB_PATH` to serve many users from one process, each with their own bearer key, personal Odoo client, role-based safety, and per-user skill prompts. See the README's Multi-user section for detail.
+
 ---
 
 ## Requirements
 
 - Python 3.10+
 - Odoo 19+
-- FastMCP 3.0.0b1+ (with tasks extra)
+- FastMCP 3.2.0+ (with tasks extra)
 
 ## License
 
