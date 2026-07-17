@@ -28,7 +28,11 @@ One container per client. Each container gets its own Odoo credentials and MCP A
 ## Quick start
 
 ```bash
-# 1. Run the server with HTTP transport
+# 1. Build the image from source
+git clone https://github.com/AlanOgic/odoo-mcp-19.git && cd odoo-mcp-19
+docker build -t odoo-mcp-19:latest .
+
+# 2. Run the server with HTTP transport
 docker run -d -p 127.0.0.1:8080:8080 \
   -e ODOO_URL=https://your-instance.odoo.com \
   -e ODOO_DB=your-database \
@@ -38,9 +42,9 @@ docker run -d -p 127.0.0.1:8080:8080 \
   -e MCP_API_KEY=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))") \
   --name odoo-mcp \
   --restart unless-stopped \
-  alanogik/odoo-mcp-19:latest
+  odoo-mcp-19:latest
 
-# 2. Verify it's running
+# 3. Verify it's running
 docker ps
 ```
 
@@ -144,7 +148,7 @@ docker run -d -p 127.0.0.1:8081:8080 \
   -e MCP_API_KEY=alpha-mcp-key \
   --name odoo-mcp-alpha \
   --restart unless-stopped \
-  alanogik/odoo-mcp-19:latest
+  odoo-mcp-19:latest
 
 # Client Beta
 docker run -d -p 127.0.0.1:8082:8080 \
@@ -156,7 +160,7 @@ docker run -d -p 127.0.0.1:8082:8080 \
   -e MCP_API_KEY=beta-mcp-key \
   --name odoo-mcp-beta \
   --restart unless-stopped \
-  alanogik/odoo-mcp-19:latest
+  odoo-mcp-19:latest
 ```
 
 ### 2. Route per-client in Nginx

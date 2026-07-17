@@ -16,16 +16,18 @@ Choose one installation method:
 
 ### Option A: Docker (recommended)
 
-No dependencies required - just pull the image:
+Build the image from source:
 
 ```bash
-docker pull alanogik/odoo-mcp-19:latest
+git clone https://github.com/AlanOgic/odoo-mcp-19.git
+cd odoo-mcp-19
+docker build -t odoo-mcp-19:latest .
 ```
 
-### Option B: pip
+### Option B: pip (from GitHub)
 
 ```bash
-pip install odoo-mcp-19
+pip install git+https://github.com/AlanOgic/odoo-mcp-19.git
 ```
 
 ### Option C: From source
@@ -99,7 +101,7 @@ Edit your Claude Desktop configuration:
         "-e", "ODOO_DB=your-database",
         "-e", "ODOO_USERNAME=your-username",
         "-e", "ODOO_API_KEY=your-api-key",
-        "alanogik/odoo-mcp-19:latest"
+        "odoo-mcp-19:latest"
       ]
     }
   }
@@ -142,7 +144,7 @@ docker run -d -p 8080:8080 \
   -e ODOO_API_KEY=xxx \
   -e MCP_TRANSPORT=streamable-http \
   -e MCP_API_KEY=your-secret-token \
-  alanogik/odoo-mcp-19:latest
+  odoo-mcp-19:latest
 ```
 
 The MCP endpoint is at `http://localhost:8080/mcp`. The HTTP server **refuses to start**
