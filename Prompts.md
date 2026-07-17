@@ -1,6 +1,6 @@
 # Prompts
 
-Guided workflow prompts help you accomplish common tasks. There are **20** prompts: 13 generic guided workflows plus 7 `cyanview-*` workflow skill prompts.
+Guided workflow prompts help you accomplish common tasks. There are **19** prompts: 12 generic guided workflows plus 7 `cyanview-*` workflow skill prompts.
 
 ## Discovery prompts
 
