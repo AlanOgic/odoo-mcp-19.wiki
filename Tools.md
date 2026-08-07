@@ -100,14 +100,24 @@ execute_method(
 
 ## batch_execute
 
-Execute multiple operations in a single transaction.
+Execute multiple operations in one call, with progress tracking.
+
+> **`atomic` stops the batch — it does not roll it back.** Each operation is a separate
+> JSON-2 request, so there is no shared database transaction. With `atomic=true` (the
+> default) the batch returns at the first failure and every operation that already
+> succeeded **stays committed in Odoo**. Never rely on this to undo a partial batch.
+> To make a group of writes succeed or fail together, do it inside a single Odoo call
+> that Odoo itself wraps in a transaction — for example one `create` carrying
+> One2many command tuples.
 
 ### Parameters
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `operations` | array | Yes | List of operation objects |
-| `atomic` | boolean | No | Rollback all on error (default: true) |
+| `atomic` | boolean | No | Stop at the first failure (default: true). Completed operations are **not** reverted |
+| `confirmed` | boolean | No | Set `true` to confirm a gated batch (requires `confirmation_token`) |
+| `confirmation_token` | string | No | Single-use token returned by the safety gate; bound to the exact operations list |
 
 ### Operation format
 
@@ -139,9 +149,11 @@ Each operation is an object with:
 
 ### When to use
 
-- Creating related records that must succeed together
-- Multi-step operations that should rollback on failure
-- Reducing API round-trips for performance
+- Reducing round-trips when you have many independent operations
+- Long-running sequences where you want progress reported as work completes
+- Sequences where stopping at the first failure is the behaviour you want
+
+Do **not** use it when the operations must succeed or fail as a unit — see the warning above.
 
 ---
 
@@ -151,10 +163,12 @@ Execute pre-built multi-step workflows in a single call.
 
 ### Available workflows
 
-| Workflow | Description | Parameters |
-|----------|-------------|------------|
-| `lead_to_won` | Create lead → Convert → Mark won | `lead_id` |
-| `create_and_post_invoice` | Create invoice → Post it | `partner_id`, `lines` |
+Two workflows are implemented. Any other name returns `Unknown workflow`.
+
+| Workflow | Steps | Required parameters | Aliases |
+|----------|-------|---------------------|---------|
+| `lead_to_won` | Convert lead → opportunity → mark won | `lead_id` | `crm_workflow`, `opportunity_won` |
+| `create_and_post_invoice` | Create invoice → post it | `partner_id`, `invoice_lines` | `quick_invoice` |
 
 ### Examples
 
@@ -163,15 +177,24 @@ Execute pre-built multi-step workflows in a single call.
 execute_workflow("lead_to_won", '{"lead_id": 456}')
 ```
 
-### Custom workflows
-
-Describe a workflow in natural language:
+**Create and post an invoice** — posting is irreversible, so this one is always gated
 ```python
-execute_workflow(
-    "Create a purchase order for partner 5 with product 10 qty 100, then confirm it",
-    '{}'
-)
+# Step 1: returns pending_confirmation=true with a confirmation_token
+execute_workflow("create_and_post_invoice",
+    '{"partner_id": 123, "invoice_lines": [{"product_id": 42, "quantity": 2}]}')
+
+# Step 2: re-call with the token from step 1
+execute_workflow("create_and_post_invoice",
+    '{"partner_id": 123, "invoice_lines": [{"product_id": 42, "quantity": 2}]}',
+    confirmed=True, confirmation_token='<token from step 1>')
 ```
+
+### Workflows are not free-form
+
+This tool does **not** interpret natural-language descriptions. Passing a sentence such as
+`"Create a purchase order for partner 5, then confirm it"` returns `Unknown workflow`, not a
+generated sequence. For anything outside the two workflows above, use `execute_method` per
+step, or `batch_execute` to group them into one call.
 
 ---
 

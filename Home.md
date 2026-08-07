@@ -107,7 +107,11 @@ Every operation is classified before execution as `SAFE`, `MEDIUM`, `HIGH`, or `
 
 - Python 3.10+
 - Odoo 19+
-- FastMCP 3.2.0+ (with tasks extra)
+- FastMCP `>=3.4.6,<4` (with the `tasks` extra)
+
+The `<4` ceiling is deliberate: FastMCP 4.x targets MCP spec `2026-07-28`, which removes
+server-initiated requests and moves background tasks into a separate package. See
+`docs/mcp-2026-07-28-migration.md` in the repository for the migration analysis.
 
 ## License
 
