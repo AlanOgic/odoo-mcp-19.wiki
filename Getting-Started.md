@@ -70,7 +70,10 @@ ODOO_API_KEY=your-api-key
 | `MCP_API_KEY` | HTTP only | Static Bearer token (required for HTTP unless `USERS_DB_PATH` is set) |
 | `MCP_HOST` | No | HTTP bind address (default: `0.0.0.0`) |
 | `MCP_PORT` | No | HTTP port (default: `8080`) |
-| `MCP_SAFETY_MODE` | No | `strict` (default) or `permissive` |
+| `MCP_SAFETY_MODE` | No | `permissive`, `strict` (default), or `locked` |
+| `MCP_READ_ONLY` | No | `true` rejects every method that is not a known read (fail-closed) |
+| `MCP_WRITE_ALLOWLIST` | No | Comma-separated `model.method` / `model.*` entries permitted as side effects |
+| `MCP_VALIDATE_PAYLOADS` | No | `true` pre-flights write payloads against live `fields_get` |
 | `MCP_VERBOSE` | No | Startup banner to stderr (default: `true`) |
 | `USERS_DB_PATH` | No | Path to the CLORAG registry → enables multi-user mode |
 

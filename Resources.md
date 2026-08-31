@@ -1,6 +1,6 @@
 # Resources
 
-Resources provide read-only discovery and documentation. Use them to explore your Odoo instance before executing queries. The server exposes **27** `odoo://` resources — see `odoo://templates` for the full live list.
+Resources provide read-only discovery and documentation. Use them to explore your Odoo instance before executing queries. The server exposes **28** `odoo://` resources — see `odoo://templates` for the full live list.
 
 > Clients without resource-template support (e.g. Claude Desktop) can read any of these
 > URIs through the `read_resource` tool — see [[Tools]].
@@ -262,11 +262,26 @@ odoo://docs/sale.order
 ### odoo://templates
 
 List every available resource template with its URI pattern — the authoritative full
-list of the 27 resources. Useful for MCP clients that don't support `resources/templates/list`.
+list of the 28 resources. Useful for MCP clients that don't support `resources/templates/list`.
 
 ### odoo://server/info
 
 Get Odoo server information (version, modules, etc.).
+
+### odoo://server-status
+
+The resolved safety posture at runtime — what the server actually decided after
+reading the environment, not what you think you configured. New in v1.16.0.
+
+Reports:
+- Resolved mode (`permissive` / `strict` / `locked`) and the transport in use
+- `read_only`, the bind host, and whether the host is the mode's default or an override
+- Whether the write allowlist is enforced, and its entries
+- Warnings for foot-gun combinations — `locked` with `MCP_HOST=0.0.0.0`, `locked` with
+  `MCP_READ_ONLY=false`, or a redundant allowlist under read-only
+
+Contains no credentials. The startup banner prints a one-line summary of the same
+state: `[SAFETY locked · READ-ONLY · BIND 127.0.0.1 · ALLOWLIST 0 entries]`.
 
 ### odoo://model-limitations
 

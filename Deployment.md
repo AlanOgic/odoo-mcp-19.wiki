@@ -58,10 +58,38 @@ docker ps
 | `ODOO_API_KEY` | Yes | Odoo API key |
 | `MCP_TRANSPORT` | Yes | Set to `streamable-http` for remote access |
 | `MCP_API_KEY` | Yes | Bearer token for MCP authentication |
-| `MCP_HOST` | No | Bind address (default: 0.0.0.0) |
+| `MCP_HOST` | No | Bind address (default: 0.0.0.0, or 127.0.0.1 under `locked`) |
 | `MCP_PORT` | No | HTTP port (default: 8080) |
 | `ODOO_TIMEOUT` | No | Request timeout (default: 30) |
 | `ODOO_VERIFY_SSL` | No | SSL verification (default: true) |
+
+## Locked mode
+
+`MCP_SAFETY_MODE=locked` is the hardened profile for an exposed deployment. It is an
+umbrella that sets four defaults, each of which can still be overridden individually:
+
+| Under `locked` | Default | Override with |
+|----------------|---------|---------------|
+| Global write kill-switch | on | `MCP_READ_ONLY=false` |
+| Write allowlist enforcement | on | — (enforced whenever `MCP_WRITE_ALLOWLIST` is set) |
+| HTTP bind | `127.0.0.1` | `MCP_HOST=0.0.0.0` |
+| Payload pre-flight | on | `MCP_VALIDATE_PAYLOADS=false` |
+
+```bash
+# Fully locked down: reads only, loopback only
+MCP_SAFETY_MODE=locked
+
+# Locked, but permit two specific side-effect calls
+MCP_SAFETY_MODE=locked
+MCP_READ_ONLY=false
+MCP_WRITE_ALLOWLIST=crm.lead.write,sale.order.*
+```
+
+`MCP_READ_ONLY` is **fail-closed**: the gate is "not a known read", so an unrecognised
+method is rejected rather than assumed safe. Only the 13 `SAFE_METHODS` (`search_read`,
+`read`, `search`, `search_count`, `fields_get`, …) pass through. Overriding `MCP_HOST`
+back to `0.0.0.0` under `locked`, or disabling `MCP_READ_ONLY`, is allowed but surfaces
+a warning in `odoo://server-status` and the startup banner.
 
 ## Nginx configuration
 

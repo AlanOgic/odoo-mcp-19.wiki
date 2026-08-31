@@ -14,7 +14,7 @@ Connect Claude and AI assistants to Odoo 19+ via the Model Context Protocol (MCP
 |---------|-------------|
 | [Getting Started](Getting-Started) | Install and configure in 5 minutes |
 | [Tools](Tools) | The 5 available tools |
-| [Resources](Resources) | 27 discovery resources |
+| [Resources](Resources) | 28 discovery resources |
 | [ORM Methods](ORM-Methods) | 30 documented methods |
 | [Module Knowledge](Module-Knowledge) | 13 modules with special methods |
 | [AI Module](AI-Module) | Odoo 19 Enterprise AI integration |
@@ -29,13 +29,14 @@ Connect Claude and AI assistants to Odoo 19+ via the Model Context Protocol (MCP
 The Odoo MCP Server provides:
 
 - **5 tools** for executing Odoo operations
-- **27 resources** for dynamic model discovery
+- **28 resources** for dynamic model discovery
 - **30 ORM methods** fully documented
 - **13 modules** with special method knowledge
 - **19 prompts** for guided workflows (12 generic + 7 `cyanview-*` workflow skill prompts)
 - **Safety layer** — pre-execution risk classification with token-gated confirmation
 - **HTTP transport** — streamable-HTTP with Bearer-token authentication
 - **Multi-user mode** — per-user API keys, personal Odoo clients, role-based safety, per-user skill prompts
+- **Locked mode** (v1.16.0) — `MCP_SAFETY_MODE=locked` for a read-only, loopback-bound deployment
 
 ## Architecture
 
