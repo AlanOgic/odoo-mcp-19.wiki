@@ -64,8 +64,10 @@ Works on models with `parent_id` field.
 |----------|-------------|---------|
 | `any` | Any related record matches | `["order_line", "any", [["product_id", "=", 1]]]` |
 | `not any` | No related record matches | `["invoice_ids", "not any", [["state", "=", "posted"]]]` |
+| `any!` | Like `any`, bypassing access checks on the traversed records (19.0) | `["order_line", "any!", [["product_id.type", "=", "service"]]]` |
+| `not any!` | Negation of `any!` | `["order_line", "not any!", [["state", "=", "cancel"]]]` |
 
-Works on One2many and Many2many fields.
+Works on Many2one, One2many and Many2many fields.
 
 ## Logic operators
 
@@ -85,6 +87,34 @@ Access related fields:
 ["partner_id.country_id.code", "=", "US"]
 ["order_id.partner_id.is_company", "=", True]
 ```
+
+## Dynamic dates (19.0)
+
+A date or datetime value in a domain may be an expression relative to *now* in the user's
+timezone: an optional `"today"` (midnight) or `"now"`, then terms starting with `+` (add),
+`-` (subtract) or `=` (set) followed by an integer and a unit, or a lower-case weekday.
+
+Units: `d` days, `w` weeks, `m` months, `y` years, `H` hours, `M` minutes, `S` seconds.
+
+```python
+("date_order", ">=", "today")          # since midnight
+("write_date", ">=", "-3d +1H")        # now − 3 days + 1 hour
+("create_date", "<", "=3H")            # today at 03:00
+("date", ">=", "=monday -1w")          # Monday of last week
+```
+
+## Date parts (17.3)
+
+A date field can be traversed to a numeric part, in domains and in `formatted_read_group`
+`groupby`: `year_number`, `quarter_number`, `month_number`, `iso_week_number`, `day_of_week`,
+`day_of_month`, `day_of_year`, `hour_number`, `minute_number`, `second_number`.
+
+```python
+("birthday.month_number", "=", 2)      # born in February, any year
+# groupby="date_order:month_number"    # orders per calendar month across years
+```
+
+See `odoo://api/datetime` for server formats and timezone rules.
 
 ## Complex examples
 

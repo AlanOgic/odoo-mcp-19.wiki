@@ -14,7 +14,7 @@ Connect Claude and AI assistants to Odoo 19+ via the Model Context Protocol (MCP
 |---------|-------------|
 | [Getting Started](Getting-Started) | Install and configure in 5 minutes |
 | [Tools](Tools) | The 5 available tools |
-| [Resources](Resources) | 28 discovery resources |
+| [Resources](Resources) | 38 discovery and reference resources |
 | [ORM Methods](ORM-Methods) | 30 documented methods |
 | [Module Knowledge](Module-Knowledge) | 13 modules with special methods |
 | [AI Module](AI-Module) | Odoo 19 Enterprise AI integration |
@@ -29,7 +29,7 @@ Connect Claude and AI assistants to Odoo 19+ via the Model Context Protocol (MCP
 The Odoo MCP Server provides:
 
 - **5 tools** for executing Odoo operations
-- **28 resources** for dynamic model discovery
+- **38 resources** for dynamic model discovery and API reference
 - **30 ORM methods** fully documented
 - **13 modules** with special method knowledge
 - **19 prompts** for guided workflows (12 generic + 7 `cyanview-*` workflow skill prompts)
@@ -38,6 +38,7 @@ The Odoo MCP Server provides:
 - **Multi-user mode** — per-user API keys, personal Odoo clients, role-based safety, per-user skill prompts
 - **Locked mode** (v1.16.0) — `MCP_SAFETY_MODE=locked` for a read-only, loopback-bound deployment
 - **v1.17.0** — `odoo://methods/{model}` publishes the exact JSON-2 parameter names (derived from the argument mapping, no more `fields_list`), `/docs` costs one query for all selection options, the large resources are emitted as compact JSON, and `configure_odoo` sets up API-key auth only
+- **v1.18.0** — ten new resources: eight static `odoo://api/*` references transcribed from the Odoo 19 source (JSON-2 protocol and error codes, ORM renames since 15.2, x2many command triples, date handling, chatter, security model, `web_read`, XML ids), the live `odoo://api-index` catalogue and `odoo://session`; `odoo://record` no longer ships binary blobs; read calls retry once after a 429
 
 ## Architecture
 

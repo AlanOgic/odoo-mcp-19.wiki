@@ -179,15 +179,19 @@ execute_method("res.partner", "name_create",
 # Returns: (id, "New Partner")
 ```
 
-### check_access_rights
+### has_access
 
-Check user permissions.
+Check user permissions (access rights **and** record rules combined, since 18.0).
 
 ```python
-execute_method("account.move", "check_access_rights",
-    args_json='["create"]')
-# Returns: true/false
+execute_method("account.move", "has_access",
+    args_json='[[15], "write"]')
+# Returns: true/false — empty ids ([]) checks at model level
 ```
+
+`check_access_rights` / `check_access_rule` still answer in 19.0 but are `@api.deprecated`;
+`check_access` raises instead of returning and is `@api.private` (403 over JSON-2).
+See `odoo://api/security-model` and `odoo://api/version-drift`.
 
 ---
 

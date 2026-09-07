@@ -1,6 +1,6 @@
 # Resources
 
-Resources provide read-only discovery and documentation. Use them to explore your Odoo instance before executing queries. The server exposes **28** `odoo://` resources — see `odoo://templates` for the full live list.
+Resources provide read-only discovery and documentation. Use them to explore your Odoo instance before executing queries. The server exposes **38** `odoo://` resources — see `odoo://templates` for the full live list.
 
 > Clients without resource-template support (e.g. Claude Desktop) can read any of these
 > URIs through the `read_resource` tool — see [[Tools]].
@@ -52,8 +52,13 @@ Get a specific record by its ID.
 ```
 odoo://record/res.partner/1
 
-→ Returns: All fields for the specified record
+→ Returns: Every non-binary field of the record
 ```
+
+Binary fields (`image_*`, `avatar_*`, attachments…) are excluded since v1.18.0 — a partner
+carried ~550 KB of base64 images, and the 15 000-char `read_resource` cap cut the JSON in the
+middle of a blob. Their names are listed under `_omitted_binary_fields`; read them
+separately with `execute_method(model, "read", kwargs_json='{"fields": ["image_1920"]}')`.
 
 ---
 
@@ -298,6 +303,80 @@ Includes:
 - Runtime-detected issues discovered during operation
 - Pattern summary across all models
 - Global recommendations
+
+---
+
+## API reference (v1.18.0)
+
+Static references transcribed from the Odoo 19 source and developer docs — each payload names
+the file it was transcribed from. Read them when a call answers 403/404/422 or before writing
+relational, date or chatter payloads.
+
+### odoo://api/json2-protocol
+
+The `/json/2` contract: URL grammar, body keys (`ids`, `context`, named parameters only — no
+positional arguments exist), the five-key error body (`name`, `message`, `arguments`, `context`,
+`debug`), a status-code table (403 for private / `@api.private` methods, 404 for unknown model or
+method, 422 for a signature mismatch, `ids` on an `@api.model` method or a `UserError`), the
+one-transaction-per-call rule, and the fact that Odoo core defines no rate limit — a 429 comes
+from the hosting layer.
+
+### odoo://api/version-drift
+
+Every ORM rename since Odoo 15.2 with its replacement, JSON-2 impact and PR link: `name_get` →
+`display_name`, `args` → `domain`, `read_group` → `formatted_read_group`, `check_access_rights` →
+`has_access` (deprecated, still callable), `group_operator` → `aggregator`, `search_fetch` is
+`@api.private`, dynamic dates in 19.0…
+
+### odoo://api/x2many-commands
+
+The seven literal `[code, id, value]` triples accepted over RPC (`Command.link()` and the constant
+names do not exist in JSON), with worked examples and the `[3, id, 0]` caveat: on a one2many whose
+inverse has `ondelete='cascade'` (e.g. `sale.order.line.order_id`) it deletes the line.
+
+### odoo://api/datetime
+
+Server formats (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS`, no `T`, no offset), UTC storage with
+client-side timezone conversion, the 19.0 dynamic domain values (`"today"`, `"-3d +1H"`,
+`"=monday -1w"`) and the 17.3 date parts (`"date.month_number"`).
+
+### odoo://api/mail-thread
+
+The keyword-only `message_post` signature (`body_is_html`, `subtype_xmlid`, `partner_ids`;
+returns `[message_id]`), the context keys that silence notifications on bulk writes
+(`mail_notrack`, `tracking_disable`, `mail_create_nosubscribe`, `mail_create_nolog`,
+`mail_notify_force_send`…), followers and the `activity_schedule` / `activity_feedback` helpers.
+
+### odoo://api/security-model
+
+How access rights (additive), record rules (default-allow; global rules AND, group rules OR) and
+field groups (vanish from `fields_get`) compose, and the callable checks: `has_access`,
+`has_group`. `check_access` is `@api.private`.
+
+### odoo://api/web-read
+
+The nested `specification` of `web_read`, `web_search_read`, `web_name_search` and `web_save` —
+one call reads a record and its relations at any depth. `web_save` is a real write.
+
+### odoo://api/xmlids
+
+`ir.model.data.check_object_reference(module, xml_id)` as the only public XML-id resolver
+(`env.ref()` does not exist over JSON-2), plus the constraints on custom models (`x_` prefix,
+`state='manual'`, no methods) and fields (no computed fields via `ir.model.fields`).
+
+### odoo://api-index
+
+Live catalogue built from `/doc-bearer/index.json`: installed modules in dependency order and
+every model readable by the API user with its field and method counts. Compacted from ~2.4 MB to
+~90 KB, cached 5 minutes per `(url, username)` so registry users never share a group-filtered
+index. Needs `api_doc.group_allow_doc`; otherwise returns an actionable error pointing at
+`odoo://models`.
+
+### odoo://session
+
+Who the API key is: `uid`, `login`, `lang`, `tz`, current company, allowed companies and installed
+languages (`res.users/context_get` + `res.lang/get_installed`). Read it before interpreting
+datetimes (UTC → `tz`) or passing `allowed_company_ids` / `lang` in a context.
 
 ---
 
