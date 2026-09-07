@@ -205,10 +205,9 @@ Interactive Odoo connection configuration using MCP user elicitation.
 Walks through collecting:
 1. Odoo server URL
 2. Database name
-3. Authentication method (API key or password)
-4. Username
+3. Username
 
-Returns environment variable instructions for configuring the server. Falls back gracefully when the MCP client does not support elicitation.
+Returns environment variable instructions for configuring the server, always with `ODOO_API_KEY` — the Odoo 19 JSON-2 API accepts bearer API keys only, so password authentication is not offered (v1.17.0). Falls back gracefully when the MCP client does not support elicitation.
 
 ```
 Use tool: configure_odoo

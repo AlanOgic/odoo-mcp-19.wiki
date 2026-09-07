@@ -25,6 +25,8 @@ odoo://model/sale.order
 → Returns: Model description and field list
 ```
 
+The field list is the complete `fields_get` definition (~300 KB for a large model), served through the same cache as `/schema`. Prefer `/quick-schema` unless you need every attribute.
+
 ### odoo://find-model/{concept}
 
 Translate business terms to technical model names. Resolves both single words and
@@ -106,7 +108,7 @@ odoo://model/sale.order/docs
 → Returns:
   - Field labels (user-visible names)
   - Help text
-  - Selection option labels
+  - Selection option labels (all fields in one query, ordered by sequence)
 ```
 
 ### odoo://bundle/{m1,m2,...}
@@ -139,6 +141,10 @@ odoo://methods/sale.order
   - introspection_methods: fields_get, default_get
   - special_methods: action_confirm, _create_invoices, etc.
 ```
+
+The `params` list of every ORM method is derived from the server's JSON-2 argument mapping, so the names it shows (`default_get(fields)`, `copy(ids, default)`, …) are the ones the API accepts. When Odoo's `api_doc` module is reachable, entries are enriched with live signatures, return types, decorators and per-parameter details, and the model's own methods are listed under `additional_methods` (parameter names only).
+
+Since v1.17.0, `odoo://models`, `odoo://model/{name}`, `/schema`, `/docs` and `/methods` are emitted as compact JSON (no indentation) — about 25 % fewer characters, and a later hit on `read_resource`'s 15 000-character default cap.
 
 ### odoo://actions/{model}
 

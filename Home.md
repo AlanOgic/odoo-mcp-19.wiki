@@ -37,6 +37,7 @@ The Odoo MCP Server provides:
 - **HTTP transport** — streamable-HTTP with Bearer-token authentication
 - **Multi-user mode** — per-user API keys, personal Odoo clients, role-based safety, per-user skill prompts
 - **Locked mode** (v1.16.0) — `MCP_SAFETY_MODE=locked` for a read-only, loopback-bound deployment
+- **v1.17.0** — `odoo://methods/{model}` publishes the exact JSON-2 parameter names (derived from the argument mapping, no more `fields_list`), `/docs` costs one query for all selection options, the large resources are emitted as compact JSON, and `configure_odoo` sets up API-key auth only
 
 ## Architecture
 
