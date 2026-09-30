@@ -141,7 +141,7 @@ Discover available methods on a model.
 odoo://methods/sale.order
 
 → Returns 4 categories:
-  - read_methods: search, search_read, read, formatted_read_group (read_group is deprecated in v19)
+  - read_methods: search, search_read, read, formatted_read_group (read_group: Odoo 19.0 only, removed since 19.1)
   - write_methods: create, write, unlink, copy
   - introspection_methods: fields_get, default_get
   - special_methods: action_confirm, _create_invoices, etc.
@@ -205,7 +205,7 @@ execute_method("res.partner", "search_read",
 
 ### odoo://aggregation
 
-Guide for `formatted_read_group` aggregation. **`read_group` is deprecated in v19** — use
+Guide for `formatted_read_group` aggregation. **`read_group` only exists on Odoo 19.0 — removed since Odoo Online 19.1** (404) — use
 `formatted_read_group`, where the param is `aggregates` (not `fields`) and `domain` /
 `groupby` / `aggregates` all go in `kwargs_json`.
 
@@ -325,8 +325,10 @@ from the hosting layer.
 
 Every ORM rename since Odoo 15.2 with its replacement, JSON-2 impact and PR link: `name_get` →
 `display_name`, `args` → `domain`, `read_group` → `formatted_read_group`, `check_access_rights` →
-`has_access` (deprecated, still callable), `group_operator` → `aggregator`, `search_fetch` is
-`@api.private`, dynamic dates in 19.0…
+`has_access` (callable on 19.0 only, removed since 19.1), `group_operator` → `aggregator`, `search_fetch` is
+`@api.private`, dynamic dates in 19.0… Since v1.19.0 it also covers what changed after 19.0: removed methods
+and domain operators (19.1), `ir.attachment.datas` → `raw` (19.3), `ir.access` and the mandatory `rpc` key
+scope (19.4), binary fields read as a dict (20.0).
 
 ### odoo://api/x2many-commands
 

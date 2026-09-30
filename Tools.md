@@ -30,7 +30,7 @@ Execute any Odoo method on any model.
 
 Dangerous operations (writes to sensitive models, irreversible actions, cascade side effects) are gated. When the safety layer triggers, the call returns `pending_confirmation=true` with the classification and a single-use `confirmation_token` in the `hint` field. The caller must re-call with **both** `confirmed=true` **and** that token.
 
-`confirmed=true` alone does **not** bypass the gate — the token is single-use, expires after 120s, and is bound to the exact model + method + payload seen at issue time. See [[Home]] and the README's Safety Layer section for the full classification table and blocked/sensitive model lists.
+`confirmed=true` alone does **not** bypass the gate — the token is single-use, expires after 120s, and is bound to the exact model + method + payload seen at issue time. See [[Home]] and the README's Safety Layer section for the full classification table and the blocked, privileged and sensitive model lists. Since v1.19.0 `default_get` is gated like a write (it is not a read in Odoo), and a parameter given both in `args_json` and `kwargs_json` is rejected.
 
 ```python
 # Step 1: triggers the gate, returns confirmation_token in hint
@@ -70,7 +70,7 @@ execute_method(
 )
 ```
 
-**Aggregate data** (`read_group` is deprecated in v19 — use `formatted_read_group`)
+**Aggregate data** (`read_group` only exists on Odoo 19.0 — removed since Odoo Online 19.1; use `formatted_read_group`)
 ```python
 execute_method(
     model="sale.order",

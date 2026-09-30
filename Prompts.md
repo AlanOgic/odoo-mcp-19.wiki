@@ -145,7 +145,7 @@ Shows how to:
 
 ### aggregation-report
 
-Create `formatted_read_group` reports (`read_group` is deprecated in v19).
+Create `formatted_read_group` reports (`read_group` only exists on Odoo 19.0 — removed since Odoo Online 19.1).
 
 ```
 Use prompt: aggregation-report

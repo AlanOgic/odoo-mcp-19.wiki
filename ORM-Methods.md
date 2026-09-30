@@ -64,7 +64,7 @@ execute_method("res.partner", "read",
 
 ### formatted_read_group
 
-Aggregate data with grouping. **`read_group` is deprecated in v19** — use
+Aggregate data with grouping. **`read_group` only exists on Odoo 19.0 — removed since Odoo Online 19.1** (404) — use
 `formatted_read_group`, where the param is `aggregates` (not `fields`) and `domain` /
 `groupby` / `aggregates` all go in `kwargs_json`.
 
@@ -189,7 +189,8 @@ execute_method("account.move", "has_access",
 # Returns: true/false — empty ids ([]) checks at model level
 ```
 
-`check_access_rights` / `check_access_rule` still answer in 19.0 but are `@api.deprecated`;
+`check_access_rights` / `check_access_rule` answer on Odoo 19.0 only (`@api.deprecated`) and are removed
+since Odoo Online 19.1 (404) — use `has_access`;
 `check_access` raises instead of returning and is `@api.private` (403 over JSON-2).
 See `odoo://api/security-model` and `odoo://api/version-drift`.
 

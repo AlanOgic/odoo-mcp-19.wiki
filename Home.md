@@ -39,6 +39,7 @@ The Odoo MCP Server provides:
 - **Locked mode** (v1.16.0) — `MCP_SAFETY_MODE=locked` for a read-only, loopback-bound deployment
 - **v1.17.0** — `odoo://methods/{model}` publishes the exact JSON-2 parameter names (derived from the argument mapping, no more `fields_list`), `/docs` costs one query for all selection options, the large resources are emitted as compact JSON, and `configure_odoo` sets up API-key auth only
 - **v1.18.0** — ten new resources: eight static `odoo://api/*` references transcribed from the Odoo 19 source (JSON-2 protocol and error codes, ORM renames since 15.2, x2many command triples, date handling, chatter, security model, `web_read`, XML ids), the live `odoo://api-index` catalogue and `odoo://session`; `odoo://record` no longer ships binary blobs; read calls retry once after a 429
+- **v1.19.0** — safety hardening: blocked models are protected against indirect writes (x2many commands, context defaults, `load` columns), proxy models are blocked, `execute_workflow` refuses blocked steps, and a new *privileged* tier (`ir.actions.server`, `base.automation`, `ir.cron`, `ir.model`, `ir.model.fields`, `ir.default`, `ir.ui.view`) lets the admin build automations, scheduled actions and custom models with a confirmation on every call while refusing other roles; static knowledge re-checked against Odoo Online 19.3 (removed `read_group`, `check_access_rights`, `toggle_active`; `odoo://api/version-drift` covers 19.1 → 20.0)
 
 ## Architecture
 
@@ -97,6 +98,8 @@ The server provides contextual suggestions when errors occur, based on known pat
 ### Safety layer
 
 Every operation is classified before execution as `SAFE`, `MEDIUM`, `HIGH`, or `BLOCKED`. Dangerous writes (sensitive models, irreversible actions) return `pending_confirmation=true` with a single-use `confirmation_token`; the caller must re-call with `confirmed=true` **and** that token. See [[Tools]] for the confirmation flow.
+
+Writes are refused outright on security-critical models (users, groups, access rights, API keys, system parameters, module installation, password wizards…), including when reached indirectly through a relational field of another model. Models that run code or reshape the database (server actions, automations, scheduled actions, custom models and fields, views) are *privileged*: the admin may write to them with a confirmation on every call, other roles may not. **Reads are never blocked** — the connected Odoo account's rights decide what is readable.
 
 ### Deployment shapes
 
