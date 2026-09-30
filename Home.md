@@ -28,7 +28,7 @@ Connect Claude and AI assistants to Odoo 19+ via the Model Context Protocol (MCP
 
 The Odoo MCP Server provides:
 
-- **5 tools** for executing Odoo operations
+- **4 tools** for executing Odoo operations
 - **38 resources** for dynamic model discovery and API reference
 - **30 ORM methods** fully documented
 - **13 modules** with special method knowledge
@@ -40,6 +40,7 @@ The Odoo MCP Server provides:
 - **v1.17.0** — `odoo://methods/{model}` publishes the exact JSON-2 parameter names (derived from the argument mapping, no more `fields_list`), `/docs` costs one query for all selection options, the large resources are emitted as compact JSON, and `configure_odoo` sets up API-key auth only
 - **v1.18.0** — ten new resources: eight static `odoo://api/*` references transcribed from the Odoo 19 source (JSON-2 protocol and error codes, ORM renames since 15.2, x2many command triples, date handling, chatter, security model, `web_read`, XML ids), the live `odoo://api-index` catalogue and `odoo://session`; `odoo://record` no longer ships binary blobs; read calls retry once after a 429
 - **v1.19.0** — safety hardening: blocked models are protected against indirect writes (x2many commands, context defaults, `load` columns), proxy models are blocked, `execute_workflow` refuses blocked steps, and a new *privileged* tier (`ir.actions.server`, `base.automation`, `ir.cron`, `ir.model`, `ir.model.fields`, `ir.default`, `ir.ui.view`) lets the admin build automations, scheduled actions and custom models with a confirmation on every call while refusing other roles; static knowledge re-checked against Odoo Online 19.3 (removed `read_group`, `check_access_rights`, `toggle_active`; `odoo://api/version-drift` covers 19.1 → 20.0)
+- **v2.0.0** — FastMCP 4: one deployment answers both MCP `2026-07-28` (sessionless) and `2025-11-25` (session-based), negotiated per connection, so existing clients keep working. The `configure_odoo` tool is removed (it relied on elicitation, which does not exist in the new protocol) — use `python -m odoo_mcp --setup`
 
 ## Architecture
 
@@ -113,11 +114,11 @@ Writes are refused outright on security-critical models (users, groups, access r
 
 - Python 3.10+
 - Odoo 19+
-- FastMCP `>=3.4.6,<4` (with the `tasks` extra)
+- FastMCP `>=4.0.10,<5` (with the `tasks` extra)
 
-The `<4` ceiling is deliberate: FastMCP 4.x targets MCP spec `2026-07-28`, which removes
-server-initiated requests and moves background tasks into a separate package. See
-`docs/mcp-2026-07-28-migration.md` in the repository for the migration analysis.
+Since v2.0.0 the server runs on FastMCP 4 and speaks MCP `2026-07-28` and `2025-11-25`,
+negotiated per connection. The `<5` ceiling is deliberate: a FastMCP major is not a drop-in.
+See `docs/mcp-2026-07-28-migration.md` in the repository for what the migration took.
 
 ## License
 

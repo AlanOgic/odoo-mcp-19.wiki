@@ -1,13 +1,12 @@
 # Tools
 
-The MCP server exposes 5 tools. All discovery happens through [[Resources]].
+The MCP server exposes 4 tools. All discovery happens through [[Resources]].
 
 | Tool | Purpose |
 |------|---------|
 | `execute_method` | Call any method on any Odoo model |
 | `batch_execute` | Multiple operations with progress tracking |
 | `execute_workflow` | Pre-built multi-step workflows |
-| `configure_odoo` | Interactive connection setup (MCP elicitation) |
 | `read_resource` | Read any `odoo://` resource by URI |
 
 ## execute_method
@@ -198,25 +197,6 @@ step, or `batch_execute` to group them into one call.
 
 ---
 
-## configure_odoo
-
-Interactive Odoo connection configuration using MCP user elicitation.
-
-Walks through collecting:
-1. Odoo server URL
-2. Database name
-3. Username
-
-Returns environment variable instructions for configuring the server, always with `ODOO_API_KEY` — the Odoo 19 JSON-2 API accepts bearer API keys only, so password authentication is not offered (v1.17.0). Falls back gracefully when the MCP client does not support elicitation.
-
-```
-Use tool: configure_odoo
-```
-
-No parameters required.
-
----
-
 ## read_resource
 
 Read any `odoo://` resource by its URI. This is a **bridge** for clients (e.g. Claude Desktop) that don't support MCP resource templates — it exposes the same handlers as the [[Resources]] surface through a regular tool call.
@@ -243,6 +223,6 @@ read_resource("odoo://session-bootstrap")
 | Single query or operation | `execute_method` |
 | Multiple related operations | `batch_execute` |
 | Complete business process | `execute_workflow` |
-| Configure the Odoo connection interactively | `configure_odoo` |
+| Configure the Odoo connection | not a tool: run `python -m odoo_mcp --setup` (the `configure_odoo` tool was removed in v2.0.0) |
 | Read an `odoo://` resource (no template support) | `read_resource` |
 | Discovery and introspection (template-capable clients) | [[Resources]] (not a tool) |
