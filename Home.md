@@ -42,6 +42,7 @@ The Odoo MCP Server provides:
 - **v1.19.0** — safety hardening: blocked models are protected against indirect writes (x2many commands, context defaults, `load` columns), proxy models are blocked, `execute_workflow` refuses blocked steps, and a new *privileged* tier (`ir.actions.server`, `base.automation`, `ir.cron`, `ir.model`, `ir.model.fields`, `ir.default`, `ir.ui.view`) lets the admin build automations, scheduled actions and custom models with a confirmation on every call while refusing other roles; static knowledge re-checked against Odoo Online 19.3 (removed `read_group`, `check_access_rights`, `toggle_active`; `odoo://api/version-drift` covers 19.1 → 20.0)
 - **v2.0.0** — FastMCP 4: one deployment answers both MCP `2026-07-28` (sessionless) and `2025-11-25` (session-based), negotiated per connection, so existing clients keep working. The `configure_odoo` tool is removed (it relied on elicitation, which does not exist in the new protocol) — use `python -m odoo_mcp --setup`
 - **v2.0.1** — the `cyanview-*` prompts that query Odoo first identify who runs them (`odoo://session` + the caller's `res.users` record) instead of assuming a fixed person, and stop if the session is not authenticated
+- **v2.0.2** — the `cyanview-*` prompts name this server's tools bare (`execute_method`, `read_resource`, `batch_execute`), so they resolve in every client whatever prefix it gives the server
 
 ## Architecture
 

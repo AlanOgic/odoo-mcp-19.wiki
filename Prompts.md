@@ -164,6 +164,8 @@ These prompts serve curated Cyanview workflow skills (bodies loaded from package
 
 Since v2.0.1 every prompt that queries Odoo opens on a **Step 0 — Identify the user**: it reads `odoo://session` and the caller's `res.users` record, then uses `USER_ID` (a `res.users` id) and `USER_PARTNER_ID` (a `res.partner` id) wherever the workflow filters or writes on the current user. Each colleague therefore gets results for their own Odoo account. If the session is not authenticated, the prompt stops rather than guessing an identity.
 
+The prompts name this server's tools without a client prefix (`execute_method`, `read_resource`, `batch_execute`): each client exposes the server under its own prefix, and the bare name resolves in all of them.
+
 | Prompt | Purpose |
 |--------|---------|
 | `cyanview-quote` | Build a Cyanview sales quotation |
