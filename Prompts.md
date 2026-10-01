@@ -162,6 +162,8 @@ Guides you through:
 
 These prompts serve curated Cyanview workflow skills (bodies loaded from packaged `skills/*.md`). In **multi-user mode** each one is gated per user against the `user_skills` allowlist — `list_prompts` is filtered and `get_prompt` is re-enforced, failing closed without an access token. Generic prompts stay visible to everyone.
 
+Since v2.0.1 every prompt that queries Odoo opens on a **Step 0 — Identify the user**: it reads `odoo://session` and the caller's `res.users` record, then uses `USER_ID` (a `res.users` id) and `USER_PARTNER_ID` (a `res.partner` id) wherever the workflow filters or writes on the current user. Each colleague therefore gets results for their own Odoo account. If the session is not authenticated, the prompt stops rather than guessing an identity.
+
 | Prompt | Purpose |
 |--------|---------|
 | `cyanview-quote` | Build a Cyanview sales quotation |
