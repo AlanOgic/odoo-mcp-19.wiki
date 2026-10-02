@@ -1,6 +1,6 @@
 # Prompts
 
-Guided workflow prompts help you accomplish common tasks. There are **19** prompts: 12 generic guided workflows plus 7 `cyanview-*` workflow skill prompts.
+Guided workflow prompts help you accomplish common tasks. There are **12** generic guided workflow prompts.
 
 ## Discovery prompts
 
@@ -158,23 +158,9 @@ Guides you through:
 
 ---
 
-## Cyanview workflow skill prompts (7)
+## Cyanview workflow skills
 
-These prompts serve curated Cyanview workflow skills (bodies loaded from packaged `skills/*.md`). In **multi-user mode** each one is gated per user against the `user_skills` allowlist — `list_prompts` is filtered and `get_prompt` is re-enforced, failing closed without an access token. Generic prompts stay visible to everyone.
-
-Since v2.0.1 every prompt that queries Odoo opens on a **Step 0 — Identify the user**: it reads `odoo://session` and the caller's `res.users` record, then uses `USER_ID` (a `res.users` id) and `USER_PARTNER_ID` (a `res.partner` id) wherever the workflow filters or writes on the current user. Each colleague therefore gets results for their own Odoo account. If the session is not authenticated, the prompt stops rather than guessing an identity.
-
-The prompts name this server's tools without a client prefix (`execute_method`, `read_resource`, `batch_execute`): each client exposes the server under its own prefix, and the bare name resolves in all of them.
-
-| Prompt | Purpose |
-|--------|---------|
-| `cyanview-quote` | Build a Cyanview sales quotation |
-| `cyanview-rma` | Manage an RMA / repair order |
-| `cyanview-customer-360` | Full 360° customer briefing |
-| `cyanview-serial-tracker` | Trace a device by serial number |
-| `cyanview-project-designer` | Design a camera-control system |
-| `cyanview-shipping-watchdog` | Audit unshipped / overdue orders |
-| `cyanview-inventory-watchdog` | Monitor stock levels and reorders |
+The `cyanview-*` workflows were served here as prompts until v2.0.2. Since **v2.1.0** they are distributed only as Claude skills (the `cyanview` plugin or a local install), from a private repository, so the server publishes generic prompts only.
 
 ---
 

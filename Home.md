@@ -19,7 +19,7 @@ Connect Claude and AI assistants to Odoo 19+ via the Model Context Protocol (MCP
 | [Module Knowledge](Module-Knowledge) | 13 modules with special methods |
 | [AI Module](AI-Module) | Odoo 19 Enterprise AI integration |
 | [Domain Syntax](Domain-Syntax) | Search filter reference |
-| [Prompts](Prompts) | 19 guided workflow prompts |
+| [Prompts](Prompts) | 12 guided workflow prompts |
 | [Deployment](Deployment) | Production deployment with Nginx |
 
 ---
@@ -32,10 +32,10 @@ The Odoo MCP Server provides:
 - **38 resources** for dynamic model discovery and API reference
 - **30 ORM methods** fully documented
 - **13 modules** with special method knowledge
-- **19 prompts** for guided workflows (12 generic + 7 `cyanview-*` workflow skill prompts)
+- **12 prompts** for guided workflows
 - **Safety layer** — pre-execution risk classification with token-gated confirmation
 - **HTTP transport** — streamable-HTTP with Bearer-token authentication
-- **Multi-user mode** — per-user API keys, personal Odoo clients, role-based safety, per-user skill prompts
+- **Multi-user mode** — per-user API keys, personal Odoo clients, role-based safety
 - **Locked mode** (v1.16.0) — `MCP_SAFETY_MODE=locked` for a read-only, loopback-bound deployment
 - **v1.17.0** — `odoo://methods/{model}` publishes the exact JSON-2 parameter names (derived from the argument mapping, no more `fields_list`), `/docs` costs one query for all selection options, the large resources are emitted as compact JSON, and `configure_odoo` sets up API-key auth only
 - **v1.18.0** — ten new resources: eight static `odoo://api/*` references transcribed from the Odoo 19 source (JSON-2 protocol and error codes, ORM renames since 15.2, x2many command triples, date handling, chatter, security model, `web_read`, XML ids), the live `odoo://api-index` catalogue and `odoo://session`; `odoo://record` no longer ships binary blobs; read calls retry once after a 429
@@ -43,6 +43,7 @@ The Odoo MCP Server provides:
 - **v2.0.0** — FastMCP 4: one deployment answers both MCP `2026-07-28` (sessionless) and `2025-11-25` (session-based), negotiated per connection, so existing clients keep working. The `configure_odoo` tool is removed (it relied on elicitation, which does not exist in the new protocol) — use `python -m odoo_mcp --setup`
 - **v2.0.1** — the `cyanview-*` prompts that query Odoo first identify who runs them (`odoo://session` + the caller's `res.users` record) instead of assuming a fixed person, and stop if the session is not authenticated
 - **v2.0.2** — the `cyanview-*` prompts name this server's tools bare (`execute_method`, `read_resource`, `batch_execute`), so they resolve in every client whatever prefix it gives the server
+- **v2.1.0** — the 7 `cyanview-*` skill prompts are removed (prompts 19 → 12): the Cyanview workflows ship only as Claude skills from a private repository. The per-user prompt filter and the `user_skills` lookup went with them
 
 ## Architecture
 
@@ -108,7 +109,7 @@ Writes are refused outright on security-critical models (users, groups, access r
 
 - **Single-user STDIO** — default; one Odoo account via `.env`
 - **Single-user HTTP** — `streamable-http` transport behind one static `MCP_API_KEY` Bearer token
-- **Multi-user HTTP** — set `USERS_DB_PATH` to serve many users from one process, each with their own bearer key, personal Odoo client, role-based safety, and per-user skill prompts. See the README's Multi-user section for detail.
+- **Multi-user HTTP** — set `USERS_DB_PATH` to serve many users from one process, each with their own bearer key, personal Odoo client, and role-based safety. See the README's Multi-user section for detail.
 
 ---
 

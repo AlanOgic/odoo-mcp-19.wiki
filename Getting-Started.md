@@ -89,8 +89,8 @@ Edit your Claude Desktop configuration:
 **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
 
 > **Server name:** register this server as `odoo19-mcp` (the name the `--setup` wizard
-> generates and the one the companion Cyanview skills expect in their `allowed-tools`).
-> A different name means those skills can't call the server's tools.
+> generates). Skills installed alongside it (distributed separately) may refer to its
+> tools under this name, so a different name can leave them unable to call the server's tools.
 
 ### Docker configuration
 
@@ -169,7 +169,7 @@ unless `MCP_API_KEY` (or `USERS_DB_PATH`) is set. Claude Desktop config for HTTP
 
 For teams, set `USERS_DB_PATH` to the CLORAG registry (`users.db`) to serve many users from
 one HTTP process. Each user authenticates with their own bearer key and acts as their **own**
-Odoo account, with role-based safety and per-user skill prompts. See the
+Odoo account, with role-based safety. See the
 [README's Multi-user section](https://github.com/AlanOgic/odoo-mcp-19#multi-user-mode) for
 the full setup, crypto contract, and deployment overlay.
 
