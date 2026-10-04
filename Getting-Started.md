@@ -169,7 +169,9 @@ unless `MCP_API_KEY` (or `USERS_DB_PATH`) is set. Claude Desktop config for HTTP
 
 For teams, set `USERS_DB_PATH` to the CLORAG registry (`users.db`) to serve many users from
 one HTTP process. Each user authenticates with their own bearer key and acts as their **own**
-Odoo account, with role-based safety. See the
+Odoo account, with role-based safety. A call that arrives without a key is refused, never
+served by the `.env` account; only a STDIO server started with `python -m odoo_mcp` (or
+`odoo-mcp-19`) treats key-less calls as the operator. See the
 [README's Multi-user section](https://github.com/AlanOgic/odoo-mcp-19#multi-user-mode) for
 the full setup, crypto contract, and deployment overlay.
 

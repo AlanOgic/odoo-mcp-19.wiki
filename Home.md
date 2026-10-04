@@ -44,6 +44,7 @@ The Odoo MCP Server provides:
 - **v2.0.1** — the `cyanview-*` prompts that query Odoo first identify who runs them (`odoo://session` + the caller's `res.users` record) instead of assuming a fixed person, and stop if the session is not authenticated
 - **v2.0.2** — the `cyanview-*` prompts name this server's tools bare (`execute_method`, `read_resource`, `batch_execute`), so they resolve in every client whatever prefix it gives the server
 - **v2.1.0** — the 7 `cyanview-*` skill prompts are removed (prompts 19 → 12): the Cyanview workflows ship only as Claude skills from a private repository. The per-user prompt filter and the `user_skills` lookup went with them
+- **v2.1.1** — security fixes. The blocked-model guard judges every value shape Odoo turns into an x2many write (`null`/`false` is Odoo's *clear*, a bare dict is a new record). In multi-user mode a call without the caller's key is refused instead of being served by the server's own Odoo account, `odoo://bundle` and `odoo://session-bootstrap` read schemas as the caller, and the `/doc-bearer` cache is kept per user
 
 ## Architecture
 
