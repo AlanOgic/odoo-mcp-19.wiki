@@ -1,12 +1,11 @@
 # Tools
 
-The MCP server exposes 4 tools. All discovery happens through [[Resources]].
+The MCP server exposes 3 tools. All discovery happens through [[Resources]].
 
 | Tool | Purpose |
 |------|---------|
 | `execute_method` | Call any method on any Odoo model |
 | `batch_execute` | Multiple operations with progress tracking |
-| `execute_workflow` | Pre-built multi-step workflows |
 | `read_resource` | Read any `odoo://` resource by URI |
 
 ## execute_method
@@ -156,47 +155,6 @@ Do **not** use it when the operations must succeed or fail as a unit — see the
 
 ---
 
-## execute_workflow
-
-Execute pre-built multi-step workflows in a single call.
-
-### Available workflows
-
-Two workflows are implemented. Any other name returns `Unknown workflow`.
-
-| Workflow | Steps | Required parameters | Aliases |
-|----------|-------|---------------------|---------|
-| `lead_to_won` | Convert lead → opportunity → mark won | `lead_id` | `crm_workflow`, `opportunity_won` |
-| `create_and_post_invoice` | Create invoice → post it | `partner_id`, `invoice_lines` | `quick_invoice` |
-
-### Examples
-
-**Convert and win a lead**
-```python
-execute_workflow("lead_to_won", '{"lead_id": 456}')
-```
-
-**Create and post an invoice** — posting is irreversible, so this one is always gated
-```python
-# Step 1: returns pending_confirmation=true with a confirmation_token
-execute_workflow("create_and_post_invoice",
-    '{"partner_id": 123, "invoice_lines": [{"product_id": 42, "quantity": 2}]}')
-
-# Step 2: re-call with the token from step 1
-execute_workflow("create_and_post_invoice",
-    '{"partner_id": 123, "invoice_lines": [{"product_id": 42, "quantity": 2}]}',
-    confirmed=True, confirmation_token='<token from step 1>')
-```
-
-### Workflows are not free-form
-
-This tool does **not** interpret natural-language descriptions. Passing a sentence such as
-`"Create a purchase order for partner 5, then confirm it"` returns `Unknown workflow`, not a
-generated sequence. For anything outside the two workflows above, use `execute_method` per
-step, or `batch_execute` to group them into one call.
-
----
-
 ## read_resource
 
 Read any `odoo://` resource by its URI. This is a **bridge** for clients (e.g. Claude Desktop) that don't support MCP resource templates — it exposes the same handlers as the [[Resources]] surface through a regular tool call.
@@ -222,7 +180,7 @@ read_resource("odoo://session-bootstrap")
 |----------|------|
 | Single query or operation | `execute_method` |
 | Multiple related operations | `batch_execute` |
-| Complete business process | `execute_workflow` |
+| A business process (several steps) | `batch_execute`, or `execute_method` per step — the `execute_workflow` tool was removed in v2.2.0 |
 | Configure the Odoo connection | not a tool: run `python -m odoo_mcp --setup` (the `configure_odoo` tool was removed in v2.0.0) |
 | Read an `odoo://` resource (no template support) | `read_resource` |
 | Discovery and introspection (template-capable clients) | [[Resources]] (not a tool) |

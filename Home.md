@@ -28,7 +28,7 @@ Connect Claude and AI assistants to Odoo 19+ via the Model Context Protocol (MCP
 
 The Odoo MCP Server provides:
 
-- **4 tools** for executing Odoo operations
+- **3 tools** for executing Odoo operations
 - **38 resources** for dynamic model discovery and API reference
 - **30 ORM methods** fully documented
 - **13 modules** with special method knowledge
@@ -45,6 +45,7 @@ The Odoo MCP Server provides:
 - **v2.0.2** — the `cyanview-*` prompts name this server's tools bare (`execute_method`, `read_resource`, `batch_execute`), so they resolve in every client whatever prefix it gives the server
 - **v2.1.0** — the 7 `cyanview-*` skill prompts are removed (prompts 19 → 12): the Cyanview workflows ship only as Claude skills from a private repository. The per-user prompt filter and the `user_skills` lookup went with them
 - **v2.1.1** — security fixes. The blocked-model guard judges every value shape Odoo turns into an x2many write (`null`/`false` is Odoo's *clear*, a bare dict is a new record). In multi-user mode a call without the caller's key is refused instead of being served by the server's own Odoo account, `odoo://bundle` and `odoo://session-bootstrap` read schemas as the caller, and the `/doc-bearer` cache is kept per user
+- **v2.2.0** — the `execute_workflow` tool is removed (tools 4 → 3): its two hard-coded workflows were wrong against Odoo 19 JSON-2. Use `batch_execute` (one confirmation for the whole list) or `execute_method` per step. The tool descriptions now spell out the whole confirmation protocol (`confirmed=true` **and** the `confirmation_token`)
 
 ## Architecture
 

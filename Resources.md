@@ -254,7 +254,7 @@ odoo://module-knowledge/ai
 
 ### odoo://workflows
 
-View available business workflows for `execute_workflow`.
+View the business processes the installed modules support (sales, CRM, invoicing) and the server actions bound to models; each step is an `execute_method` call.
 
 ### odoo://tool-registry
 
