@@ -8,7 +8,7 @@ Before you begin, ensure you have:
 
 - [ ] An Odoo 19+ instance with API access
 - [ ] An API key from your Odoo user preferences
-- [ ] Docker **or** Python 3.10+
+- [ ] Docker **or** Python 3.11+
 
 ## Step 1: Install
 

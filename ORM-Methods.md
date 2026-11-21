@@ -18,7 +18,7 @@ execute_method("res.partner", "search",
 |-----------|------|---------|-------------|
 | `domain` | list | `[]` | Filter conditions |
 | `offset` | int | `0` | Records to skip |
-| `limit` | int | `None` | Max records |
+| `limit` | int | `100` | Max records (capped at 1000 by `execute_method`) |
 | `order` | str | `None` | Sort order |
 
 ### search_count
@@ -48,7 +48,7 @@ execute_method("res.partner", "search_read",
 | `domain` | list | `[]` | Filter conditions |
 | `fields` | list | `None` | Fields to return (None = all) |
 | `offset` | int | `0` | Records to skip |
-| `limit` | int | `None` | Max records |
+| `limit` | int | `100` | Max records (capped at 1000 by `execute_method`) |
 | `order` | str | `None` | Sort order |
 | `load` | str | `'_classic_read'` | Many2one format |
 

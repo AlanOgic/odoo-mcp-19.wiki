@@ -46,6 +46,7 @@ The Odoo MCP Server provides:
 - **v2.1.0** — the 7 `cyanview-*` skill prompts are removed (prompts 19 → 12): the Cyanview workflows ship only as Claude skills from a private repository. The per-user prompt filter and the `user_skills` lookup went with them
 - **v2.1.1** — security fixes. The blocked-model guard judges every value shape Odoo turns into an x2many write (`null`/`false` is Odoo's *clear*, a bare dict is a new record). In multi-user mode a call without the caller's key is refused instead of being served by the server's own Odoo account, `odoo://bundle` and `odoo://session-bootstrap` read schemas as the caller, and the `/doc-bearer` cache is kept per user
 - **v2.2.0** — the `execute_workflow` tool is removed (tools 4 → 3): its two hard-coded workflows were wrong against Odoo 19 JSON-2. Use `batch_execute` (one confirmation for the whole list) or `execute_method` per step. The tool descriptions now spell out the whole confirmation protocol (`confirmed=true` **and** the `confirmation_token`)
+- **v2.3.0** — Python 3.11+ and FastMCP `>=4.2.3`. The server reads the connected Odoo version (`GET /web/version`) and adapts the calls whose shape changed: `read_group` takes the 20.0 signature on Odoo 20 and is refused with its replacement on saas-19.1 to 19.4, like `check_access_rights`, `check_access_rule` and `toggle_active` after 19.0; `odoo://methods/{model}` lists only what the connected server has. Security fixes: `base.import.module` and `base.module.install.review` are blocked, `website.page` and `website.controller.page` are privileged (they write `ir.ui.view`), a command list in a `default_<field>` context key or a `context` that is not a JSON object is refused, `load` column paths are split like Odoo splits them, and the process environment wins over `.env` (`docker-compose.yml` now forwards `MCP_READ_ONLY`, `MCP_WRITE_ALLOWLIST` and `MCP_VALIDATE_PAYLOADS`). `search` / `search_read`: a positional limit is defaulted and capped like a named one, the `search_read` fallback keeps a positional domain, and a result as long as its limit carries a `note` saying more may match. Every `odoo://` resource is compact JSON
 
 ## Architecture
 
@@ -117,9 +118,9 @@ Writes are refused outright on security-critical models (users, groups, access r
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.11+
 - Odoo 19+
-- FastMCP `>=4.0.10,<5` (with the `tasks` extra)
+- FastMCP `>=4.2.3,<5` (with the `tasks` extra)
 
 Since v2.0.0 the server runs on FastMCP 4 and speaks MCP `2026-07-28` and `2025-11-25`,
 negotiated per connection. The `<5` ceiling is deliberate: a FastMCP major is not a drop-in.

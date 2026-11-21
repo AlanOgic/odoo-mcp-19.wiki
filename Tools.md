@@ -91,7 +91,7 @@ execute_method(
 
 1. **Always introspect first** - Use `odoo://model/{name}/quick-schema` before querying
 2. **Specify fields** - Don't fetch all fields when you only need a few
-3. **Use limits** - Default is 100, max is 1000
+3. **Use limits** - Default is 100, max is 1000; `0`, `false` and `null` get the default (there is no "no limit"). A `search` / `search_read` result as long as its limit carries a `note`: more records may match, page with `offset` and an `order` ending on a unique field (`id`)
 4. **Many2one = ID** - Pass numeric IDs, or use `resolve_json` to resolve a name to its ID
 
 ---
