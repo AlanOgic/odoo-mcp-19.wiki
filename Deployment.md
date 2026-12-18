@@ -91,6 +91,12 @@ method is rejected rather than assumed safe. Only the 13 `SAFE_METHODS` (`search
 back to `0.0.0.0` under `locked`, or disabling `MCP_READ_ONLY`, is allowed but surfaces
 a warning in `odoo://server-status` and the startup banner.
 
+Behind a reverse proxy or tunnel, a loopback bind answers `421` to requests whose `Host` or
+`Origin` names the public hostname (FastMCP 4.2.9+). Allow that name with
+`FASTMCP_HTTP_ALLOWED_HOSTS='["mcp.example.com"]'`: it must be a JSON list, and a
+comma-separated value stops the server at startup. The compose deployment is unaffected:
+it binds `0.0.0.0` inside the container and publishes the port on `127.0.0.1`.
+
 ## Nginx configuration
 
 Add to your Nginx site config:
