@@ -63,6 +63,19 @@ docker ps
 | `ODOO_TIMEOUT` | No | Request timeout (default: 30) |
 | `ODOO_VERIFY_SSL` | No | SSL verification (default: true) |
 
+## Guidance: instructions and skills (v2.5.0)
+
+Off by default. `MCP_INSTRUCTIONS_FILE` sends a text file to every client as the server's `instructions`; `MCP_SKILLS_DIR` serves a directory of [Agent Skills](https://agentskills.io/specification) through the MCP Skills extension. With Docker, add the overlay **last** and keep it in every later `docker compose` command: without it the server starts normally, but without the guidance.
+
+```bash
+# .env: MCP_GUIDANCE_HOST_DIR=/opt/odoo-mcp-guidance
+#       MCP_INSTRUCTIONS_FILE=/guidance/instructions.md
+#       MCP_SKILLS_DIR=/guidance/skills
+docker compose -f docker-compose.yml -f docker-compose.guidance.yml up -d
+```
+
+Files are read at startup. A configured path that cannot be used stops the server. Every caller who can authenticate can read every skill.
+
 ## Locked mode
 
 `MCP_SAFETY_MODE=locked` is the hardened profile for an exposed deployment. It is an
